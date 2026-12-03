@@ -2853,7 +2853,7 @@ var c = {
 	return t;
 }, E = (e) => {
 	let t = e.length;
-	if (!Number.isSafeInteger(t) || t < 0 || t > 0xffffffff) throw TypeError("Invalid array length");
+	if (!Number.isSafeInteger(t) || t < 0 || t > 4294967295) throw TypeError("Invalid array length");
 	return t;
 }, ue = (e) => e instanceof RangeError && /call stack/i.test(e.message), D = (e) => Array.isArray(e), de = (e) => e instanceof RangeError && /Invalid (string|array|typed array) length|maximum size exceeded/i.test(e.message), O = (e) => {
 	if (typeof e != "object" || !e) return !1;
@@ -3390,11 +3390,11 @@ function _e(e, t) {
 	}
 	function ar(e, t) {
 		let n = parseFloat(Or());
-		return !e && !t && (n < -0x1fffffffffffff || n > 0x1fffffffffffff) && kr("Integer out of I-JSON range [-(2^53)+1, (2^53)-1]"), n;
+		return !e && !t && (n < -9007199254740991 || n > 9007199254740991) && kr("Integer out of I-JSON range [-(2^53)+1, (2^53)-1]"), n;
 	}
 	function or() {
 		let e = parseInt(Or(), 10);
-		return (e < -0x1fffffffffffff || e > 0x1fffffffffffff) && kr("Integer out of I-JSON range [-(2^53)+1, (2^53)-1]"), e;
+		return (e < -9007199254740991 || e > 9007199254740991) && kr("Integer out of I-JSON range [-(2^53)+1, (2^53)-1]"), e;
 	}
 	function sr(e) {
 		return e.join("");
@@ -4538,15 +4538,15 @@ var we = /* @__PURE__ */ new Set([
 	}
 	parseQuantifier(e) {
 		let { src: t } = this, n = t[this.i], r, i;
-		if (n === "*") r = 0, i = 1e400, this.i++;
-		else if (n === "+") r = 1, i = 1e400, this.i++;
+		if (n === "*") r = 0, i = Infinity, this.i++;
+		else if (n === "+") r = 1, i = Infinity, this.i++;
 		else if (n === "?") r = 0, i = 1, this.i++;
 		else if (n === "{") {
 			let n = Xe.exec(t.slice(this.i));
 			if (!n) return e;
-			r = Number(n[1]), i = n[2] === void 0 ? r : n[2] === "" ? 1e400 : Number(n[2]), this.i += n[0].length;
+			r = Number(n[1]), i = n[2] === void 0 ? r : n[2] === "" ? Infinity : Number(n[2]), this.i += n[0].length;
 		} else return e;
-		if (t[this.i] === "?" && this.i++, r > Ie || i !== 1e400 && i > Ie) throw new N("repetition too large");
+		if (t[this.i] === "?" && this.i++, r > Ie || i !== Infinity && i > Ie) throw new N("repetition too large");
 		return {
 			t: "rep",
 			node: e,
@@ -4599,7 +4599,7 @@ var we = /* @__PURE__ */ new Set([
 			}
 			case "rep":
 				for (let t = 0; t < e.min; t++) this.compile(e.node);
-				if (e.max === 1e400) {
+				if (e.max === Infinity) {
 					let t = this.emit(He);
 					this.x[t] = t + 1, this.compile(e.node), this.emit(Ue, t), this.y[t] = this.op.length;
 				} else {
@@ -5315,7 +5315,7 @@ var we = /* @__PURE__ */ new Set([
 		}, this.rootPayload = {
 			value: e,
 			paths: "$"
-		}, this.adaptiveLimit = t.maxSteps === void 0, this.stepLimit = t.maxSteps ?? Rt, this.retainedLimit = this.adaptiveLimit ? Bt : 1e400;
+		}, this.adaptiveLimit = t.maxSteps === void 0, this.stepLimit = t.maxSteps ?? Rt, this.retainedLimit = this.adaptiveLimit ? Bt : Infinity;
 	}
 }, Kt = (e, t, n) => {
 	let r = Ce(t), i = new Gt(e, n).handleRoot(r);
@@ -5351,8 +5351,8 @@ var we = /* @__PURE__ */ new Set([
 }, Yt = (e, t, n = !1) => {
 	let r = s[e.templateKey];
 	if (r === void 0) throw Error(`Instruction spec not found: ${e.templateKey}`);
-	let i = B(t, e.destinationPath?.jsonPath, { returnArray: !0 });
-	return (0, Jt[e.destinationPath?.action])?.(i[0], r), n && console.log("template : ", i, r), n && console.log("state : ", t), t;
+	let i = B(t, e.destinationPath?.jsonPath, { returnArray: !0 }), a = Jt[e.destinationPath?.action];
+	return a?.(i[0], r), n && console.log("template : ", i, r), n && console.log("state : ", t), t;
 }, Xt = (e) => typeof e == "object" && !!e && !Array.isArray(e), Zt = (e, t) => {
 	if (!Xt(e)) return;
 	let n = {};
@@ -5434,8 +5434,14 @@ var un = ({ outer: e = [], outerSpec: t, getInner: n, innerSpec: r } = {}) => e.
 		}))
 	});
 }, pn = {
-	applyTemplate: (e, t) => V(t, s[e.templateKey]),
-	fromCollection: (e, t) => cn(t, s[e.templateKey]),
+	applyTemplate: (e, t) => {
+		let n = s[e.templateKey];
+		return V(t, n);
+	},
+	fromCollection: (e, t) => {
+		let n = s[e.templateKey];
+		return cn(t, n);
+	},
 	rowOnColumn: (e, t) => dn({
 		columns: t.columns,
 		data: t.rows,
@@ -5448,7 +5454,10 @@ var un = ({ outer: e = [], outerSpec: t, getInner: n, innerSpec: r } = {}) => e.
 		columnSpec: s[e.templateKey?.columnKey],
 		rowSpec: s[e.templateKey?.rowKey]
 	}),
-	loopWithIndividualTemplate: (e, t) => ln(t, s[e.templateKey])
+	loopWithIndividualTemplate: (e, t) => {
+		let n = s[e.templateKey];
+		return ln(t, n);
+	}
 }, mn = (e, t) => {
 	let n = pn[e.func];
 	if (!n) throw Error(`Unsupported instruction func: ${e.func}`);
@@ -5836,7 +5845,7 @@ var Rn = {
 	return Array.isArray(n) ? n.map((e) => Wn({
 		inSpec: e,
 		inFunc: r
-	})).flat(1e400).filter(Boolean) : [];
+	})).flat(Infinity).filter(Boolean) : [];
 }, Un = ({ inSpec: e, inFunc: t }) => {
 	let n = e, r = t;
 	if (!n || typeof n != "object" || Array.isArray(n)) return null;
@@ -5935,10 +5944,10 @@ var ir = ({ jsonSpec: e, targetHtmlId: t, appendPosition: n, showLog: r }) => rr
 	showLog: r
 });
 zn(ir);
-// src/v2/register/meta.js
+// src/v3/register/meta.js
 var ar = {
-	version: "1.22.0",
-	name: "json-renderers-build"
+	version: "1.3.1",
+	name: "json-renderers-build-from-instructions"
 }, or = (e) => {
 	e && (globalThis.ks ??= {}, globalThis.ks.jsonRenderers ??= {}, globalThis.ks.jsonRenderers.build ??= {}, globalThis.ks.jsonRenderers.build.fromInstructions = {
 		meta: ar,
@@ -5948,11 +5957,11 @@ var ar = {
 	appendPosition: "replace",
 	showLog: i,
 	jsonSpec: Ln({
-		instructionMainKey: "select",
-		instructionSubKey: "simple",
+		instructionMainKey: e,
+		instructionSubKey: t,
 		data: { columns: n?.columns }
 	}),
-	targetHtmlId: "dom-render-container"
+	targetHtmlId: r
 }), !0);
 or(sr);
 export { sr as default, sr as startFunc };
