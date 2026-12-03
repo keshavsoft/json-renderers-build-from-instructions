@@ -1,55 +1,31 @@
+import renderFunc from "json-renderers-run-instructions";
+import appendToDom from "@keshavsoft/json-to-dom";
 import registerGlobal from "./register/index.js";
-import { guardSpec } from "json-renderers-guard";
 
-import renderTable from "./table/index.js";
-import renderSelect from "./select/index.js";
-import renderSelectOptions from "./selectOptionsOnly/index.js";
-import renderDataList from "./dataList/index.js";
-import renderSearchInput from "./searchInput/index.js";
 // Main build renderer: Public API accepting clean single options object (no targetHtmlId)
-const render = (config = {}) => {
-    guardSpec(config);
-    const localShowLog = config?.showLog;
+const startFunc = ({ control, type, data, targetHtmlId, showLog = false }) => {
+    let localMainType = control;
+    let localSubType = type;
 
-    const localType = config.type;
-    const localOptions = config?.options;
-
-    let localMainType = localType;
-    let localSubType = localType;
-
-    if (localType.includes(".")) {
-        const localArray = localType.split(".");
-        localMainType = localArray[0];
-        localSubType = localArray[1];
-    };
-
-    if (localShowLog) console.log("localMainType : ", localMainType, localSubType);
-
-    // 2. Select the renderer
-    const renderer = RENDERER_MAP[localMainType];
-    if (!renderer) {
-        throw new Error(`Renderer for type "${localMainType}" not found.`);
-    }
-
-    // 3. Build and return the component spec
-    const createdRenderer = renderer({
-        inType: localSubType,
-        inColumns: config.columns,
-        inData: config.data,
-        inOptions: localOptions,
-        options: config.options,
-        inShowLog: localShowLog
+    const spec = renderFunc({
+        instructionMainKey: "select",
+        instructionSubKey: "simple",
+        data: { columns: data?.columns }
     });
 
-    if (localShowLog) console.log("json-renderers-build output:", createdRenderer);
+    appendToDom({
+        appendPosition: "replace", showLog,
+        jsonSpec: spec,
+        targetHtmlId: "dom-render-container"
+    });
 
-    return createdRenderer;
+    return true;
 };
 
-registerGlobal(render);
+registerGlobal(startFunc);
 
 export {
-    render
+    startFunc
 };
 
-export default render;
+export default startFunc;
