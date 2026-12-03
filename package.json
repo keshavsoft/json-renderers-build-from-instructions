@@ -1,0 +1,48 @@
+{
+  "name": "json-renderers-build-from-instructions",
+  "version": "1.27.2",
+  "description": "Headless component specification builder for json-renderers, compiling UI skeletons and data into JSON-to-DOM specs using json-to-spec",
+  "type": "module",
+  "main": "src/index.js",
+  "files": [
+    "src",
+    "docs",
+    "README.md"
+  ],
+  "exports": {
+    ".": "./src/index.js"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/keshavsoft/json-renderers-build-from-instructions.git"
+  },
+  "homepage": "https://keshavsoft.github.io/json-renderers-build-from-instructions/",
+  "bugs": {
+    "url": "https://github.com/keshavsoft/json-renderers-build-from-instructions/issues"
+  },
+  "scripts": {
+    "dev": "vite",
+    "build": "vite build"
+  },
+  "keywords": [
+    "json-renderers-build-from-instructions",
+    "json-to-spec",
+    "json-to-dom",
+    "spec-builder",
+    "table",
+    "select",
+    "template",
+    "declarative-ui",
+    "headless"
+  ],
+  "author": "KeshavSoft",
+  "license": "MIT",
+  "devDependencies": {
+    "vite": "^5.4.2"
+  },
+  "dependencies": {
+    "json-renderers-guard": "^1.5.3",
+    "json-to-spec": "^32.1.3",
+    "json-transformer-funcs": "^1.24.7"
+  }
+}
